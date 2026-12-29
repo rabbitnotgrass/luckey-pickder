@@ -40,3 +40,40 @@
 .astra-card-front { transform: rotateY(180deg); }
 .astra-action-primary { background: linear-gradient(110deg,#ffe7a6,#f2c66c); box-shadow: 0 5px 22px rgba(245,198,108,.2); }
 .astra-action-ghost { border: 1px solid rgba(247,218,166,.38); background: rgba(255,255,255,.04); }
+
+
+/* Original ASTRA split artwork: compose the real three PNG layers instead of
+   reusing the old character thumbnails as the blind-box package. */
+.astra-pack-artwork {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: visible;
+  transform-style: preserve-3d;
+}
+.astra-pack-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.astra-pack-background { z-index: 1; }
+.astra-pack-star { z-index: 2; animation: astraStarPulse 2.8s ease-in-out infinite; }
+.astra-pack-subject { z-index: 3; }
+@keyframes astraStarPulse {
+  0%, 100% { opacity: .78; transform: scale(.98); }
+  50% { opacity: 1; transform: scale(1.035); }
+}
+.astra-pack { max-width: 9rem; }
+.astra-pack-wrap:nth-child(even) .astra-pack-star { animation-delay: -1.4s; }
+.astra-reveal-image {
+  display: block;
+  width: min(78vw, 20rem);
+  height: min(72vw, 20rem);
+  margin: 0 auto;
+  filter: drop-shadow(0 20px 35px rgba(0,0,0,.55));
+  animation: astraPop 1.1s cubic-bezier(.2,.8,.2,1) both;
+}
+.astra-reveal-image .astra-pack-layer { filter: drop-shadow(0 0 8px rgba(255,218,143,.14)); }
