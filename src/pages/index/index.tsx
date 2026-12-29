@@ -1,124 +1,178 @@
-/**
- * 样式强约束（兴趣卡落地页主应用）：
- * 布局、间距、字号、圆角、阴影、颜色等静态视觉必须优先使用 TailwindCSS className；
- * 禁止用成片内联 style 或页面级 SCSS/CSS 承接可用 Tailwind 表达的样式。
- * 内联 style 仅用于运行时动态值（接口背景图、主题色 token、动态定位/尺寸）或必要 Taro 补丁。
- * 禁止固定 px 的 Tailwind 任意值（如 w-[340px]、text-[14px]）；优先 text-xs/sm/base/lg 等标准字号类。
- */
+import { useEffect, useRef, useState } from 'react'
 import { View, Text, Image } from '@tarojs/components'
-import { useRouter } from '@tarojs/taro'
+import Taro from '@tarojs/taro'
 import { CustomNavSpace } from '@/components/custom-nav-space'
-import { BOX_ITEMS, SERIES_NAME, SERIES_TOTAL, findBox, revealLabel } from '@/lib/box'
+import { BOX_ITEMS, SERIES_NAME, SERIES_TOTAL, type BoxItem, revealLabel } from '@/lib/box'
 
-const PAGE_BG = 'linear-gradient(180deg, #431F4E 0%, #33183E 48%, #2B1236 100%)'
-
-const GALLERY_ROWS = [BOX_ITEMS.slice(0, 4), BOX_ITEMS.slice(4, 7)]
+type Phase = 'idle' | 'opening' | 'card' | 'result'
 
 export default function Index() {
-  const router = useRouter()
-  const got = findBox(router.params?.got)
-  const others = BOX_ITEMS.filter((item) => item !== got)
+  const [phase, setPhase] = useState<Phase>('idle')
+  const [current, setCurrent] = useState<BoxItem | null>(null)
+  const [inventory, setInventory] = useState<BoxItem[]>([])
+  const [opened, setOpened] = useState(0)
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([])
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+
+  const later = (callback: () => void, ms: number) => {
+    timers.current.push(setTimeout(callback, ms))
+  }
+
+  const openPack = () => {
+    if (phase !== 'idle') return
+    const item = BOX_ITEMS[Math.floor(Math.random() * BOX_ITEMS.length)]
+    setCurrent(item)
+    setPhase('opening')
+    later(() => setPhase('card'), 1250)
+    later(() => setPhase('result'), 2250)
+    later(() => {
+      setInventory((list) => [item, ...list])
+      setOpened((count) => count + 1)
+    }, 2800)
+  }
+
+  const closeModal = () => {
+    timers.current.forEach(clearTimeout)
+    timers.current = []
+    setPhase('idle')
+    setCurrent(null)
+  }
+
+  const shareResult = () => {
+    if (!current) return
+    Taro.setClipboardData({
+      data: `我在星愿盲盒抽到了「${revealLabel(current)}」✨`,
+      success: () => Taro.showToast({ title: '星愿已复制', icon: 'success' }),
+    })
+  }
+
+  const progress = Math.min((inventory.length / SERIES_TOTAL) * 100, 100)
 
   return (
-    // 深紫幕布渐变铺底：Tailwind 渐变类在小程序端不生效，这里用内联补丁保证首屏背景连续
-    <View className="flex min-h-screen flex-col bg-[#2B1236]" style={{ backgroundImage: PAGE_BG }}>
+    <View className="astra-page min-h-screen flex flex-col">
       <CustomNavSpace />
-      <View className="flex flex-1 flex-col px-4 pb-10">
-        <View className="flex flex-col items-center pt-1">
-          <Text className="text-xs tracking-widest text-[#F3D69A]/80">✦ 冬日奇想 ✦</Text>
-          <Text className="mt-1 text-xl font-semibold leading-8 text-[#FFF7F0]">
-            {`${SERIES_NAME} · 盲盒图鉴`}
-          </Text>
-          <Text className="mt-1 px-6 text-center text-xs leading-5 text-[#F5DCEC]/70">
-            {`${SERIES_TOTAL} 款设计里 6 款常规、1 款金色隐藏，挑一盒拆开看看`}
-          </Text>
-        </View>
-
-        {got ? (
-          <View className="mt-4 flex flex-row items-center rounded-2xl border border-[#F3D69A]/45 bg-[#F3D69A]/10 px-3 py-2">
-            <Image src={got.image} mode="aspectFit" className="mr-2 h-[2.6rem] w-[2.1rem]" />
-            <View className="flex flex-col">
-              <Text className="text-xs leading-5 text-[#F3D69A]/80">你刚拆到</Text>
-              <Text className="text-sm font-medium leading-6 text-[#FFF7F0]">
-                {revealLabel(got)}
-              </Text>
-            </View>
-            <Text className="ml-auto text-xs leading-5 text-[#E7A9C8]">{got.tone}</Text>
+      <View className="astra-shell flex flex-1 flex-col px-4 pb-8">
+        <View className="flex items-center justify-between border-b border-white/10 pb-4">
+          <View className="flex items-center">
+            <Text className="astra-star mr-2 text-xl">✧</Text>
+            <Text className="astra-wordmark text-sm tracking-widest">ASTRA</Text>
           </View>
-        ) : null}
-
-        <View className="mt-5 flex flex-row items-center justify-between">
-          <Text className="text-sm font-medium leading-6 text-[#FFF7F0]">七款图鉴</Text>
-          <Text className="text-xs leading-5 text-[#F3D69A]/80">6 常规 · 1 隐藏</Text>
+          <View className="flex items-center rounded-full border border-amber-200/20 bg-white/5 px-3 py-2">
+            <Text className="mr-2 text-xs text-amber-200">✦ 星愿收藏</Text>
+            <Text className="text-xs font-semibold text-white">{Math.min(inventory.length, SERIES_TOTAL)} / {SERIES_TOTAL}</Text>
+          </View>
         </View>
 
-        <View className="mt-2 flex flex-col">
-          {GALLERY_ROWS.map((row, rowIndex) => (
-            <View key={`gallery-${rowIndex}`} className="mb-2 flex flex-row">
-              {row.map((item) => (
-                <View
-                  key={item.id}
-                  className={
-                    item === row[row.length - 1]
-                      ? 'flex flex-1 flex-col items-center rounded-xl border border-[#F3D69A]/20 bg-white/5 px-1 pb-1 pt-2'
-                      : 'mr-2 flex flex-1 flex-col items-center rounded-xl border border-[#F3D69A]/20 bg-white/5 px-1 pb-1 pt-2'
-                  }
-                >
-                  <Image src={item.image} mode="aspectFit" className="h-[3.9rem] w-[3rem]" />
-                  <Text className="mt-1 text-xs leading-4 text-[#F5DCEC]/80">{item.code}</Text>
+        <View className="mx-auto mt-7 w-full">
+          <View className="mb-3 flex items-end justify-between px-1">
+            <View>
+              <Text className="block text-xs tracking-widest text-cyan-100/60">MYSTIC COLLECTION</Text>
+              <Text className="mt-1 block text-sm text-white/90">选择一个星愿盲盒</Text>
+            </View>
+            <View className="text-right">
+              <Text className="block text-xs text-white/50">本轮已开启</Text>
+              <Text className="mt-1 block text-sm text-amber-200">{opened}<Text className="text-white/45"> / {SERIES_TOTAL}</Text></Text>
+            </View>
+          </View>
+
+          <View className="grid grid-cols-3 gap-2">
+            {BOX_ITEMS.map((item, index) => (
+              <View
+                key={item.id}
+                className="astra-pack-wrap flex flex-col items-center"
+                onClick={openPack}
+              >
+                <View className="astra-pack-frame relative flex w-full items-center justify-center rounded-xl border border-amber-200/15 bg-white/[0.035] px-1 py-2">
+                  <Text className="absolute left-2 top-1 text-xs tracking-widest text-amber-100/50">{String(index + 1).padStart(2, '0')}</Text>
+                  <Image src={item.image} mode="aspectFit" className="astra-pack h-24 w-full" />
+                </View>
+                <Text className="mt-2 text-xs tracking-wider text-amber-100/90">{item.code} 星愿盒</Text>
+                <Text className="mt-1 text-xs text-violet-200/50">点击开启 ✦</Text>
+              </View>
+            ))}
+          </View>
+
+          <View className="mt-5 flex items-center gap-3 px-1">
+            <View className="astra-progress-track flex-1">
+              <View className="astra-progress-fill" style={{ width: `${progress}%` }} />
+            </View>
+            <Text className="text-xs tracking-widest text-white/45">{Math.min(inventory.length, SERIES_TOTAL)} / {SERIES_TOTAL} COLLECTED</Text>
+          </View>
+        </View>
+
+        <View className="mt-7 rounded-2xl border border-white/10 bg-[#090f2c]/60 p-4">
+          <View className="mb-3 flex items-center justify-between">
+            <Text className="text-xs tracking-widest text-amber-100">✧ 我的星愿图鉴</Text>
+            <Text className="text-xs text-white/40">{inventory.length ? `已收集 ${inventory.length} 张` : '尚未收集'}</Text>
+          </View>
+          {inventory.length ? (
+            <View className="flex flex-row flex-wrap gap-2">
+              {inventory.map((item, index) => (
+                <View key={`${item.id}-${index}`} className="astra-thumb overflow-hidden rounded-lg border border-amber-200/50">
+                  <Image src={item.image} mode="aspectFit" className="h-full w-full" />
                 </View>
               ))}
             </View>
-          ))}
-        </View>
-
-        <Text className="mt-4 text-sm font-medium leading-6 text-[#FFF7F0]">每款一句话</Text>
-
-        <View className="mt-2 flex flex-col">
-          {others.map((item) => (
-            <View
-              key={`item-${item.id}`}
-              className="mb-2 flex flex-row items-center rounded-2xl border border-[#F3D69A]/15 bg-[#3A2159]/70 px-3 py-2"
-            >
-              <Image src={item.image} mode="aspectFit" className="mr-3 h-[3.4rem] w-[2.7rem]" />
-              <View className="flex flex-1 flex-col">
-                <View className="flex flex-row items-center">
-                  <Text
-                    className={
-                      item.hidden
-                        ? 'text-sm font-medium leading-6 text-[#FFE9B8]'
-                        : 'text-sm font-medium leading-6 text-[#F3D69A]'
-                    }
-                  >
-                    {revealLabel(item)}
-                  </Text>
-                  {item.hidden ? null : (
-                    <View className="ml-2 rounded-full border border-[#F3D69A]/30 px-1">
-                      <Text className="text-xs leading-4 text-[#F3D69A]/90">{item.badge}</Text>
-                    </View>
-                  )}
-                </View>
-                <Text className="mt-1 text-xs leading-5 text-[#E7A9C8]">{item.tone}</Text>
-                <Text className="mt-1 text-xs leading-5 text-[#F5DCEC]/70">{item.line}</Text>
-              </View>
+          ) : (
+            <View className="flex min-h-16 items-center justify-center">
+              <Text className="text-xs text-white/35">开启第一份星愿，点亮你的收藏</Text>
             </View>
-          ))}
+          )}
         </View>
 
-        <View className="mt-2 rounded-2xl border border-[#F3D69A]/15 bg-black/20 px-3 py-3">
-          <Text className="text-xs font-medium leading-5 text-[#FFF7F0]">关于这一系列</Text>
-          <Text className="mt-1 block text-xs leading-5 text-[#F5DCEC]/70">
-            六款常规盒子共用一枚精灵少女插画，靠花色、盒底烫金编号 S1–S6 区分；隐藏款把整只盒子换成金箔浮雕，只做图鉴展示。
-          </Text>
-          <Text className="mt-1 block text-xs leading-5 text-[#F5DCEC]/70">
-            收集只在本次打开期间记录，关掉页面就会重置；这里不售卖、不标价、不兑换，也不涉及任何押注或交易。
-          </Text>
-        </View>
-
-        <Text className="mt-4 block text-center text-xs leading-5 text-[#F5DCEC]/50">
-          纯娱乐盲盒图鉴 · 不售卖不兑换 · 不联网
-        </Text>
+        <Text className="mt-6 text-center text-xs tracking-widest text-white/25">FOLLOW THE STARS · FIND YOUR MAGIC</Text>
+        <Text className="mt-2 text-center text-xs text-white/30">纯娱乐盲盒图鉴 · 不售卖不兑换</Text>
       </View>
+
+      {phase !== 'idle' && current ? (
+        <View className="astra-modal fixed inset-0 z-50 flex items-center justify-center px-5" onClick={closeModal}>
+          <View className="astra-stage relative flex w-full flex-col items-center justify-center" onClick={(event) => event.stopPropagation()}>
+            <View className="astra-stage-glow" />
+            <View className="absolute right-0 top-0 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/5" onClick={closeModal}>
+              <Text className="text-2xl text-white/70">×</Text>
+            </View>
+            <Text className="z-10 mb-5 text-xs tracking-widest text-amber-100/80">
+              {phase === 'result' ? `✦ ${current.badge} · 星愿已降临 ✦` : phase === 'card' ? '✧ 命运为你翻开这一页 ✧' : '✦ 星愿正在降临 ✦'}
+            </Text>
+            {phase === 'opening' ? (
+              <Image src={current.image} mode="aspectFit" className="astra-reveal-image z-10 h-80 w-4/5" />
+            ) : (
+              <View className={`astra-card-wrap z-10 ${phase === 'result' ? 'astra-card-flipped' : ''}`}>
+                <View className="astra-card-inner">
+                  <View className="astra-card-side astra-card-back flex items-center justify-center">
+                    <View className="flex h-full w-full flex-col items-center justify-center">
+                      <Text className="astra-wordmark text-2xl tracking-widest">ASTRA</Text>
+                      <Text className="mt-3 text-xs tracking-widest text-amber-100/70">YOUR WISH · YOUR STAR</Text>
+                      <Text className="mt-8 text-3xl text-amber-200">✧</Text>
+                    </View>
+                  </View>
+                  <View className="astra-card-side astra-card-front">
+                    <Image src={current.image} mode="aspectFit" className="h-full w-full" />
+                  </View>
+                </View>
+              </View>
+            )}
+            {phase === 'result' ? (
+              <View className="z-20 mt-5 flex flex-col items-center">
+                <Text className="text-xs tracking-widest text-amber-200/65">YOUR STAR IS HERE</Text>
+                <Text className="mt-2 text-2xl font-semibold tracking-widest text-amber-50">{revealLabel(current)}</Text>
+                <Text className="mt-2 text-xs text-white/55">{current.line}</Text>
+                <View className="mt-6 flex flex-row items-center gap-3">
+                  <View className="astra-action-ghost rounded-full px-5 py-3" onClick={shareResult}>
+                    <Text className="text-xs text-amber-100">分享这份星愿</Text>
+                  </View>
+                  <View className="astra-action-primary rounded-full px-5 py-3" onClick={closeModal}>
+                    <Text className="text-xs font-semibold text-[#382348]">再选一个 ✦</Text>
+                  </View>
+                </View>
+              </View>
+            ) : (
+              <Text className="z-10 mt-5 text-xs text-white/45">{phase === 'card' ? '轻轻翻开，看看你的专属星愿' : '正在拆开你的专属星愿…'}</Text>
+            )}
+          </View>
+        </View>
+      ) : null}
     </View>
   )
 }
