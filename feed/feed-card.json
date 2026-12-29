@@ -1,16 +1,16 @@
 {
   "AppID": "tt91afe7120fe0eb0601",
   "CardAppID": "tte19497297fdb9b2222",
-  "PlanName": "休闲娱乐 - 冬日奇想盲盒投放计划",
+  "PlanName": "休闲娱乐 - 新建兴趣卡投放计划",
   "TemplateType": 5,
   "TemplateStyleType": 6,
   "DataFetchMode": "dynamic",
-  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7724351860064586496_ext/imagex-q75/2ae941f9def2.png",
+  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7724351860064586496_ext/imagex-q75/3dd596f21809.png",
   "BgMusicUrl": "https://lf-aihub.douyinvod.com/obj/developer/card_7724351860064586496_ext/b5763846f692.m4a",
-  "Button": "拆个盲盒",
-  "RecommendReasonPrefix": "冬日奇想",
-  "RecommendReasonSuffix": "抽个盲盒",
-  "PrimaryColor": "#221432",
+  "Button": "打开卡片",
+  "RecommendReasonPrefix": "新建",
+  "RecommendReasonSuffix": "兴趣卡",
+  "PrimaryColor": "#2A2A2A",
   "ContentInfoList": [
     {
       "PageIndex": "pages/index/index?from=feed",
