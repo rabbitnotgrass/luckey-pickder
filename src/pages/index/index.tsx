@@ -4,6 +4,19 @@ import { View, Text, Image } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { CustomNavSpace } from '@/components/custom-nav-space'
 import { BOX_ITEMS, SERIES_NAME, SERIES_TOTAL, type BoxItem, revealLabel } from '@/lib/box'
+import boxBackground from '@/assets/astra/box-background.png'
+import boxStar from '@/assets/astra/box-star.png'
+import boxSubject from '@/assets/astra/box-subject.png'
+
+function PackArtwork({ className = '' }: { className?: string }) {
+  return (
+    <View className={`astra-pack-artwork ${className}`}>
+      <Image src={boxBackground} mode="aspectFit" className="astra-pack-layer astra-pack-background" />
+      <Image src={boxStar} mode="aspectFit" className="astra-pack-layer astra-pack-star" />
+      <Image src={boxSubject} mode="aspectFit" className="astra-pack-layer astra-pack-subject" />
+    </View>
+  )
+}
 
 type Phase = 'idle' | 'opening' | 'card' | 'result'
 
@@ -86,7 +99,7 @@ export default function Index() {
               >
                 <View className="astra-pack-frame relative flex w-full items-center justify-center rounded-xl border border-amber-200/15 bg-white/[0.035] px-1 py-2">
                   <Text className="absolute left-2 top-1 text-xs tracking-widest text-amber-100/50">{String(index + 1).padStart(2, '0')}</Text>
-                  <Image src={item.image} mode="aspectFit" className="astra-pack h-24 w-full" />
+                  <PackArtwork className="astra-pack" />
                 </View>
                 <Text className="mt-2 text-xs tracking-wider text-amber-100/90">{item.code} 星愿盒</Text>
                 <Text className="mt-1 text-xs text-violet-200/50">点击开启 ✦</Text>
@@ -137,7 +150,7 @@ export default function Index() {
               {phase === 'result' ? `✦ ${current.badge} · 星愿已降临 ✦` : phase === 'card' ? '✧ 命运为你翻开这一页 ✧' : '✦ 星愿正在降临 ✦'}
             </Text>
             {phase === 'opening' ? (
-              <Image src={current.image} mode="aspectFit" className="astra-reveal-image z-10 h-80 w-4/5" />
+              <PackArtwork className="astra-reveal-image z-10" />
             ) : (
               <View className={`astra-card-wrap z-10 ${phase === 'result' ? 'astra-card-flipped' : ''}`}>
                 <View className="astra-card-inner">
