@@ -1,0 +1,25 @@
+{
+  "AppID": "tt91afe7120fe0eb0601",
+  "CardAppID": "tte19497297fdb9b2222",
+  "PlanName": "休闲娱乐 - 冬日奇想盲盒投放计划",
+  "TemplateType": 5,
+  "TemplateStyleType": 6,
+  "DataFetchMode": "dynamic",
+  "CardBackgroundUrl": "https://lf-aihub.douyinpic.com/obj/developer/card_7724351860064586496_ext/imagex-q75/2ae941f9def2.png",
+  "BgMusicUrl": "https://lf-aihub.douyinvod.com/obj/developer/card_7724351860064586496_ext/b5763846f692.m4a",
+  "Button": "拆个盲盒",
+  "RecommendReasonPrefix": "冬日奇想",
+  "RecommendReasonSuffix": "抽个盲盒",
+  "PrimaryColor": "#221432",
+  "ContentInfoList": [
+    {
+      "PageIndex": "pages/index/index?from=feed",
+      "PageURL": "https://www.iesdouyin.com/share/microapp/?token=ODQxMERBREU2OUFCNzZqdm81aWVt&share_channel=copy"
+    }
+  ],
+  "BgmConfig": {
+    "auto_play": true,
+    "landing_behavior": "pause",
+    "bgm_ducking_volume": 0.2
+  }
+}

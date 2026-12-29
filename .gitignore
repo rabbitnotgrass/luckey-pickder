@@ -1,0 +1,49 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# IDE / Editor
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*~
+
+# 项目CLI生成临时目录
+.tmp/
+.artifacts/
+.agents/
+.dycard/
+.trae/
+
+# 依赖
+node_modules/
+.pnpm-store/
+
+# 构建产物
+dist/
+build/
+out/
+.output/
+
+# 日志
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# 环境变量密钥
+.env
+.env.local
+.env.*.local
+
+# 缓存
+.npm
+.eslintcache
+
+# turbo
+.turbo
+
+# 操作系统生成文件
+*.zip
+*.tar.gz
