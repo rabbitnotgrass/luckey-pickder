@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import './index.scss'
 import { View, Text, Image } from '@tarojs/components'
 import Taro from '@tarojs/taro'
 import { CustomNavSpace } from '@/components/custom-nav-space'
