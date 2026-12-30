@@ -122,7 +122,13 @@ export default function Index() {
               >
                 <View className="pack-art">
                   <Image className="pack-image" src={boxArt} mode="aspectFit" />
-                  <View className="pack-foil" />
+                  <View
+                    className="pack-foil"
+                    style={{
+                      maskImage: `url("${boxArt}")`,
+                      WebkitMaskImage: `url("${boxArt}")`,
+                    }}
+                  />
                 </View>
               </Button>
             ))}
